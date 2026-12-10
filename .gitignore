@@ -25,7 +25,6 @@ test_io.zig
 benchmark-results.md
 
 # Editor and IDE
-.vscode/
 .idea/
 *.swp
 *.swo
@@ -52,8 +51,6 @@ yarn-error.log*
 bun.lockb
 
 # Environment
-.env
-.env.local
 .env.*.local
 
 # Logs
@@ -62,3 +59,4 @@ logs/
 *.zigx
 bench_temp
 *.txt
+config.bat
