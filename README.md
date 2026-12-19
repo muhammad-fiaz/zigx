@@ -12,8 +12,6 @@
 <img src="https://img.shields.io/badge/platforms-linux%20%7C%20windows%20%7C%20macos-blue" alt="Supported Platforms">
 <a href="https://github.com/muhammad-fiaz/zigx/actions/workflows/release.yml"><img src="https://github.com/muhammad-fiaz/zigx/actions/workflows/release.yml/badge.svg" alt="Release"></a>
 <a href="https://github.com/muhammad-fiaz/zigx/releases/latest"><img src="https://img.shields.io/github/v/release/muhammad-fiaz/zigx?label=Latest%20Release&style=flat-square" alt="Latest Release"></a>
-<a href="https://pay.muhammadfiaz.com"><img src="https://img.shields.io/badge/Sponsor-pay.muhammadfiaz.com-ff69b4?style=flat&logo=heart" alt="Sponsor"></a>
-<a href="https://github.com/sponsors/muhammad-fiaz"><img src="https://img.shields.io/badge/Sponsor-pink?style=social&logo=github" alt="GitHub Sponsors"></a>
 <a href="https://hits.sh/github.com/muhammad-fiaz/zigx/"><img alt="Hits" src="https://hits.sh/github.com/muhammad-fiaz/zigx.svg"/></a>
 
 <p><em>Fast and light-weight compression file format for Zig.</em></p>
@@ -22,6 +20,7 @@
 <a href="https://muhammad-fiaz.github.io/zigx/api/">API Reference</a> |
 <a href="https://muhammad-fiaz.github.io/zigx/guide/getting-started">Quick Start</a> |
 <a href="docs/contributing.md">Contributing</a></b>
+<a href="https://github.com/sponsors/muhammad-fiaz"><img src="https://img.shields.io/badge/GitHub%20Sponsors-Sponsor-181717?logo=github" alt="GitHub Sponsors"></a>
 
 </div>
 
@@ -30,7 +29,7 @@ Fast and light-weight compression file format for Zig using **Zstandard (zstd)**
 > [!NOTE]
 > ZIGX introduces a new archive format (.zigx) designed specifically for Zig projects. It uses industry-leading Zstandard compression with modern features like versioned format, SHA-256 checksums, and excellent compression ratios (up to 99.9% on repetitive data, ~80% space savings on typical data).
 
-⭐ **If you find `zigx` useful, please give it a star!**
+ **If you find `zigx` useful, please give it a star!**
 
 ## Features
 
@@ -49,7 +48,6 @@ Fast and light-weight compression file format for Zig using **Zstandard (zstd)**
 
 ## Installation
 
-
 Install the latest stable release (v0.0.1):
 
 ```bash
@@ -64,13 +62,12 @@ Install the latest development version:
 zig fetch --save git+https://github.com/muhammad-fiaz/zigx
 ```
 
-
 Then in `build.zig`:
 
 ```zig
 const zigx = b.dependency("zigx", .{
-    .target = target,
-    .optimize = optimize,
+ .target = target,
+ .optimize = optimize,
 });
 exe.root_module.addImport("zigx", zigx.module("zigx"));
 ```
@@ -83,16 +80,16 @@ exe.root_module.addImport("zigx", zigx.module("zigx"));
 const zigx = @import("zigx");
 
 const result = try zigx.bundle(.{
-    .allocator = allocator,
-    .include = &.{ "src", "build.zig", "README.md" },
-    .exclude = &.{ "*.tmp", ".git", "zig-cache" },
-    .output_path = "bundle.zigx",
-    .level = .best,
+ .allocator = allocator,
+ .include = &.{ "src", "build.zig", "README.md" },
+ .exclude = &.{ "*.tmp", ".git", "zig-cache" },
+ .output_path = "bundle.zigx",
+ .level = .best,
 });
 
 std.debug.print("Created: {d} files, {d} bytes\n", .{
-    result.file_count,
-    result.archive_size,
+ result.file_count,
+ result.archive_size,
 });
 ```
 
@@ -103,12 +100,12 @@ var info = try zigx.getArchiveInfo("bundle.zigx", allocator);
 defer info.deinit();
 
 std.debug.print("Format: v{d}, Compression: v{d}\n", .{
-    info.format_version,
-    info.compression_version,
+ info.format_version,
+ info.compression_version,
 });
 std.debug.print("Files: {d}, Saved: {d:.1}%\n", .{
-    info.file_count,
-    info.getSavedPercent(),
+ info.file_count,
+ info.getSavedPercent(),
 });
 ```
 
@@ -116,9 +113,9 @@ std.debug.print("Files: {d}, Saved: {d:.1}%\n", .{
 
 ```zig
 try zigx.unbundle(.{
-    .archive_path = "bundle.zigx",
-    .output_dir = "extracted",
-    .allocator = allocator,
+ .archive_path = "bundle.zigx",
+ .output_dir = "extracted",
+ .allocator = allocator,
 });
 ```
 
@@ -184,10 +181,10 @@ const zigx = @import("zigx");
 
 // Custom level using CompressionLevel.custom()
 const result = try zigx.bundle(.{
-    .allocator = allocator,
-    .include = &.{"src"},
-    .output_path = "bundle.zigx",
-    .level = zigx.CompressionLevel.custom(15),  // zstd level 15
+ .allocator = allocator,
+ .include = &.{"src"},
+ .output_path = "bundle.zigx",
+ .level = zigx.CompressionLevel.custom(15), // zstd level 15
 });
 
 // Or use preset configurations
@@ -209,53 +206,53 @@ Track progress for large archives with detailed events:
 ```zig
 // Bundle progress callback
 fn onProgress(info: zigx.ProgressInfo, ctx: ?*anyopaque) void {
-    _ = ctx;
-    switch (info.event) {
-        .scanning => std.debug.print("Scanning...\n", .{}),
-        .reading_file => {
-            if (info.current_file) |file| {
-                std.debug.print("\r[{d}/{d}] {s}", .{
-                    info.files_processed, info.total_files, file,
-                });
-            }
-        },
-        .compressing => {
-            std.debug.print("\rCompressing: {d:.1}%", .{info.getPercent()});
-        },
-        .finalizing => std.debug.print("\nFinalizing...", .{}),
-        else => {},
-    }
+ _ = ctx;
+ switch (info.event) {
+ .scanning => std.debug.print("Scanning...\n", .{}),
+ .reading_file => {
+ if (info.current_file) |file| {
+ std.debug.print("\r[{d}/{d}] {s}", .{
+ info.files_processed, info.total_files, file,
+ });
+ }
+ },
+ .compressing => {
+ std.debug.print("\rCompressing: {d:.1}%", .{info.getPercent()});
+ },
+ .finalizing => std.debug.print("\nFinalizing...", .{}),
+ else => {},
+ }
 }
 
 // Use in bundle()
 const result = try zigx.bundle(.{
-    .allocator = allocator,
-    .include = &.{"src"},
-    .output_path = "bundle.zigx",
-    .progress_callback = onProgress,
+ .allocator = allocator,
+ .include = &.{"src"},
+ .output_path = "bundle.zigx",
+ .progress_callback = onProgress,
 });
 
 // Extract progress callback
 fn onExtractProgress(info: zigx.ExtractProgressInfo, ctx: ?*anyopaque) void {
-    _ = ctx;
-    switch (info.event) {
-        .extracting_file => {
-            std.debug.print("\r[{d}/{d}] {s}", .{
-                info.files_extracted, info.total_files,
-                info.current_file orelse "...",
-            });
-        },
-        .completed => std.debug.print("\nDone!\n", .{}),
-        else => {},
-    }
+ _ = ctx;
+ switch (info.event) {
+ .extracting_file => {
+ std.debug.print("\r[{d}/{d}] {s}", .{
+ info.files_extracted, info.total_files,
+ info.current_file orelse "...",
+ });
+ },
+ .completed => std.debug.print("\nDone!\n", .{}),
+ else => {},
+ }
 }
 
 // Use in unbundle()
 try zigx.unbundle(.{
-    .archive_path = "bundle.zigx",
-    .output_dir = "output",
-    .allocator = allocator,
-    .progress_callback = onExtractProgress,
+ .archive_path = "bundle.zigx",
+ .output_dir = "output",
+ .allocator = allocator,
+ .progress_callback = onExtractProgress,
 });
 ```
 
@@ -264,12 +261,12 @@ try zigx.unbundle(.{
 ```zig
 var builder = zigx.OptionsBuilder.init(allocator);
 const opts = builder
-    .include(&.{ "src", "build.zig" })
-    .exclude(&.{ "*.tmp", "zig-cache" })
-    .outputPath("project.zigx")
-    .ultra()  // Or .best(), .fast(), .balanced(), .customLevel(15)
-    .progress(onProgress, null)
-    .build();
+ .include(&.{ "src", "build.zig" })
+ .exclude(&.{ "*.tmp", "zig-cache" })
+ .outputPath("project.zigx")
+ .ultra() // Or .best(), .fast(), .balanced(), .customLevel(15)
+ .progress(onProgress, null)
+ .build();
 
 const result = try zigx.bundle(opts);
 ```
@@ -295,37 +292,37 @@ const distribution = zigx.configForDistribution(); // Best, optimized for packag
 // ConfigBuilder for custom configs
 var builder = zigx.ConfigBuilder.init();
 const custom_cfg = builder
-    .compressionLevel(.best)
-    .adaptive(true)
-    .longDistanceMatching(true)
-    .build();
+ .compressionLevel(.best)
+ .adaptive(true)
+ .longDistanceMatching(true)
+ .build();
 ```
 
 ## Format Specification
 
 ```
 Header (128 bytes)
-  Magic: ZIGX
-  Format Version: 1
-  Payload Hash: SHA-256
+ Magic: ZIGX
+ Format Version: 1
+ Payload Hash: SHA-256
 
 Metadata (variable)
-  Key-value pairs
+ Key-value pairs
 
 Checksums (variable)
-  File paths + SHA-256 hashes
+ File paths + SHA-256 hashes
 
 Payload (variable)
-  Magic: ZXCM
-  Compression Version: 1 (Zstandard)
-  Zstd compressed data with CRC32
+ Magic: ZXCM
+ Compression Version: 1 (Zstandard)
+ Zstd compressed data with CRC32
 ```
 
 ## Benchmark Results
 
 ZIGX archive format performance using `zigx.bundle()` and `zigx.unbundle()` (from `zig build bench`):
 
-> [!Note] 
+> [!Note]
 > These benchmarks test the **full ZIGX archive format** including header generation, SHA-256 checksums, metadata handling, file I/O, and Zstandard compression - not just raw compression.
 
 ### Self-Bundle (Real Project)
@@ -382,16 +379,16 @@ Performance when bundling actual ZIGX project source files:
 | **Compression** | Zstandard (zstd) |
 | **Preset Levels** | `.none`, `.fast`, `.default`, `.balanced`, `.best`, `.ultra` |
 | **Custom Levels** | 1-22 (full zstd range) |
-| **Best Space Saved** | ✅ ~99% (repetitive data) |
-| **Real Project Saved** | ✅ ~82% (source code) |
+| **Best Space Saved** | ~99% (repetitive data) |
+| **Real Project Saved** | ~82% (source code) |
 | **Average Space Saved** | ~25% |
-| **SHA-256 Checksum** | ✅ |
-| **CRC32 Verification** | ✅ |
-| **File Metadata** | ✅ |
-| **Versioned Format** | ✅ |
-| **Multi-file Archive** | ✅ |
-| **Archive Validation** | ✅ Auto |
-| **Progress Callbacks** | ✅ |
+| **SHA-256 Checksum** | |
+| **CRC32 Verification** | |
+| **File Metadata** | |
+| **Versioned Format** | |
+| **Multi-file Archive** | |
+| **Archive Validation** | Auto |
+| **Progress Callbacks** | |
 
 > [!NOTE]
 > **ZIGX excels on repetitive data** - Achieves **~99% space saved** on log files, configs, etc. Higher saved % = better compression. Lower archive size = better.
@@ -402,7 +399,6 @@ Run benchmarks yourself:
 ```bash
 zig build bench
 ```
-
 
 ## Documentation
 
@@ -427,3 +423,7 @@ this project is licensed under the Apache License 2.0 - see [LICENSE](LICENSE).
 ## Changelog
 
 See [CHANGELOG.md](CHANGELOG.md).
+
+## Support
+
+If this project helps you, support its development through [GitHub Sponsors](https://github.com/sponsors/muhammad-fiaz).
